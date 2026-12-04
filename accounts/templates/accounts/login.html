@@ -1,17 +1,45 @@
 {% extends "base.html" %}
 {% block title %}Login{% endblock %}
+{% block body_class %}auth-wide{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>Login</h1>
-  <form method="post">
-    {% csrf_token %}
-    {% for field in form %}
-      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-      {{ field }}
-    {% endfor %}
-    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <button class="btn" type="submit">Log in</button>
-  </form>
-  <p class="muted">No account yet? <a href="{% url 'register' %}">Register here</a></p>
+<div class="login-card">
+  <div class="cloud">
+    <div class="login-form">
+      <h1>Hello!</h1>
+      <p>Sign in to your account</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field{% if form.username.errors %} has-error{% endif %}">
+          <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          <div class="input-icon"><svg class="icon"><use href="#i-user"/></svg>{{ form.username }}</div>
+          {{ form.username.errors }}
+        </div>
+        <div class="field{% if form.password.errors %} has-error{% endif %}">
+          <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          <div class="input-icon"><svg class="icon"><use href="#i-lock"/></svg>{{ form.password }}
+            <button class="eye" type="button" id="toggle-pw" aria-label="Show password"><svg class="icon"><use href="#i-eye"/></svg></button></div>
+          {{ form.password.errors }}
+        </div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <div class="actions"><button class="btn pill" type="submit" style="width:100%">Sign in</button></div>
+      </form>
+    </div>
+    <div class="login-welcome">
+      <h2>Welcome Back!</h2>
+      <p>Request barangay clearances and certificates online, upload your requirements and track every step until pickup.</p>
+      <p class="muted" style="margin-top:1.2rem">Don't have an account yet?</p>
+      <a class="btn outline-purple" href="{% url 'register' %}">Create an account</a>
+    </div>
+  </div>
 </div>
+<script>
+(function () {
+  var b = document.getElementById("toggle-pw"), i = document.getElementById("{{ form.password.id_for_label }}");
+  if (b && i) { b.addEventListener("click", function () {
+    var show = i.type === "password"; i.type = show ? "text" : "password";
+    b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  }); }
+})();
+</script>
 {% endblock %}

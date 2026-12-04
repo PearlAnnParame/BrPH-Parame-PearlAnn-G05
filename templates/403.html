@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Access denied{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>403 &ndash; Access denied</h1>
-  <p>You are not allowed to do that.</p>
+<div class="card error-page warn">
+  <div class="error-code">403</div>
+  <h1>Access denied</h1>
+  <p class="muted">You are not allowed to do that.</p>
   <a class="btn" href="{% url 'home' %}">Go to my dashboard</a>
 </div>
 {% endblock %}
