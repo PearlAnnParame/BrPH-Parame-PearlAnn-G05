@@ -1,13 +1,22 @@
 {% extends "base.html" %}
 {% block title %}My Profile{% endblock %}
 {% block content %}
+<div class="page-head">
+  <div><h1>My Profile</h1><p class="muted">Your account details and contact information.</p></div>
+  <a class="btn" href="{% url 'profile_edit' %}"><svg class="icon"><use href="#i-edit"/></svg>Edit Profile</a>
+</div>
 <div class="card">
-  <h1>My Profile</h1>
-  {% if profile_user.profile_photo %}
-    <img class="avatar" src="{{ profile_user.profile_photo.url }}" alt="Profile photo">
-  {% else %}
-    <div class="avatar"></div>
-  {% endif %}
+  <div class="profile-head">
+    {% if profile_user.profile_photo %}
+      <img class="avatar" src="{{ profile_user.profile_photo.url }}" alt="Profile photo">
+    {% else %}
+      <div class="avatar" aria-hidden="true"></div>
+    {% endif %}
+    <div>
+      <h2 style="font-size:1.4rem;margin:0 0 .25rem">{{ profile_user.get_full_name|default:profile_user.username }}</h2>
+      <span class="badge">{{ profile_user.get_role_display }}</span>
+    </div>
+  </div>
   <dl>
     <dt>Username</dt><dd>{{ profile_user.username }}</dd>
     <dt>Full name</dt><dd>{{ profile_user.get_full_name|default:"—" }}</dd>
@@ -17,6 +26,5 @@
     <dt>Role</dt><dd><span class="badge">{{ profile_user.get_role_display }}</span></dd>
     <dt>Member since</dt><dd>{{ profile_user.date_joined|date:"F j, Y" }}</dd>
   </dl>
-  <a class="btn" href="{% url 'profile_edit' %}">Edit Profile</a>
 </div>
 {% endblock %}
