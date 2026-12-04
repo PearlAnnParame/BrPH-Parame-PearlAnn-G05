@@ -1,26 +1,27 @@
 {% extends "base.html" %}
 {% block title %}{% if obj %}Edit{% else %}Add{% endif %} Document Type{% endblock %}
 {% block content %}
+<div class="page-head"><h1>{% if obj %}Edit {{ obj.name }}{% else %}Add Document Type{% endif %}</h1></div>
 <div class="card">
-  <h1>{% if obj %}Edit {{ obj.name }}{% else %}Add Document Type{% endif %}</h1>
   <form method="post" novalidate>
     {% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}
-      {% if field.name == "is_active" %}<label><input type="checkbox" name="is_active" id="{{ field.id_for_label }}" {% if field.value %}checked{% endif %}> Active (available to residents)</label>{{ field.errors }}
+      {% if field.name == "is_active" %}<label class="check"><input type="checkbox" name="is_active" id="{{ field.id_for_label }}" {% if field.value %}checked{% endif %}> Active (available to residents)</label>{{ field.errors }}
       {% else %}{% include "documents/_field.html" with field=field %}{% endif %}
     {% endfor %}
-    <h2 style="margin-top:1.5rem">Requirements</h2>
+    <div class="form-section"><h2>Requirements</h2></div>
     {{ formset.management_form }}
     {{ formset.non_form_errors }}
     <div id="req-rows">
     {% for f in formset %}{% include "documents/_req_row.html" %}{% endfor %}
     </div>
     <template id="req-empty">{% include "documents/_req_row.html" with f=formset.empty_form %}</template>
-    <button class="btn secondary" type="button" id="add-req">+ Add another requirement</button>
-    <br>
-    <button class="btn" type="submit">Save</button>
-    <a class="btn secondary" href="{% url 'doctype_list' %}">Cancel</a>
+    <button class="btn secondary" type="button" id="add-req"><svg class="icon"><use href="#i-plus"/></svg>Add another requirement</button>
+    <div class="actions">
+      <button class="btn" type="submit">Save</button>
+      <a class="btn secondary" href="{% url 'doctype_list' %}">Cancel</a>
+    </div>
   </form>
 </div>
 
