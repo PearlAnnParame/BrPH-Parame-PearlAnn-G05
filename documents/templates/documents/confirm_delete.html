@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Confirm delete{% endblock %}
 {% block content %}
-<div class="card">
+<div class="card danger-zone" style="max-width:600px;margin:1rem auto">
   <h1>{{ title }}</h1>
   <p>{{ detail }}</p>
   <p><strong>This cannot be undone.</strong></p>
   <form method="post" action="{{ action }}">{% csrf_token %}
-    <button class="btn danger" type="submit">Yes, delete</button>
-    <a class="btn secondary" href="{{ back }}">No, go back</a>
+    <div class="actions">
+      <button class="btn danger" type="submit"><svg class="icon"><use href="#i-trash"/></svg>Yes, delete</button>
+      <a class="btn secondary" href="{{ back }}">No, go back</a>
+    </div>
   </form>
 </div>
 {% endblock %}

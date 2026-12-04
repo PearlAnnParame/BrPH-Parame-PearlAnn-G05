@@ -1,15 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Document Types{% endblock %}
 {% block content %}
-<div class="card"><h1>Document Types</h1><a class="btn" href="{% url 'doctype_create' %}">+ Add document type</a></div>
-{% for t in types %}
-<div class="card">
-  <h2>{{ t.name }} <span class="badge">&#8369;{{ t.fee }}</span> {% if not t.is_active %}<span class="st st-rejected">Inactive</span>{% endif %}</h2>
-  <p>{{ t.description }}</p>
-  <p class="muted"><strong>Requirements:</strong>
-    {% for req in t.requirements.all %}{{ req.name }}{% if not req.is_mandatory %} (optional){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
-  <a class="btn" href="{% url 'doctype_edit' t.pk %}">Edit</a>
-  <a class="btn danger" href="{% url 'doctype_delete_confirm' t.pk %}">Delete</a>
+<div class="page-head">
+  <div><h1>Document Types</h1><p class="muted">Manage the documents residents can request and their requirements.</p></div>
+  <a class="btn" href="{% url 'doctype_create' %}"><svg class="icon"><use href="#i-plus"/></svg>Add document type</a>
 </div>
-{% empty %}<div class="card"><p class="muted">No document types yet.</p></div>{% endfor %}
+<div class="doc-grid">
+{% for t in types %}
+<div class="card doc-card">
+  <div class="doc-top"><span class="doc-ico"><svg class="icon"><use href="#i-file"/></svg></span>
+    <span><span class="badge gold">&#8369;{{ t.fee }}</span> {% if not t.is_active %}<span class="st st-rejected">Inactive</span>{% endif %}</span></div>
+  <div class="body">
+    <h2>{{ t.name }}</h2>
+    <p class="muted">{{ t.description }}</p>
+    <strong style="font-size:.82rem">Requirements</strong>
+    <ul class="reqs">
+    {% for req in t.requirements.all %}<li><svg class="icon"><use href="#i-check"/></svg><span>{{ req.name }}{% if not req.is_mandatory %} (optional){% endif %}</span></li>{% empty %}<li class="muted">none</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'doctype_edit' t.pk %}"><svg class="icon"><use href="#i-edit"/></svg>Edit</a>
+    <a class="btn danger" href="{% url 'doctype_delete_confirm' t.pk %}"><svg class="icon"><use href="#i-trash"/></svg>Delete</a>
+  </div>
+</div>
+{% empty %}<div class="card" style="grid-column:1/-1"><div class="empty-state"><svg class="icon"><use href="#i-file"/></svg><p>No document types yet.</p></div></div>{% endfor %}
+</div>
 {% endblock %}

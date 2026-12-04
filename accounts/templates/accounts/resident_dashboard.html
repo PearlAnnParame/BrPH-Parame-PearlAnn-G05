@@ -1,24 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Resident Dashboard{% endblock %}
 {% block content %}
-<div class="card">
+<div class="card hero">
   <h1>Hello, {{ user.first_name|default:user.username }}!</h1>
-  <p class="muted">Resident Dashboard <span class="badge">{{ user.get_role_display }}</span></p>
-  <a class="btn" href="{% url 'choose_type' %}">+ Request a document</a>
+  <p>Resident Dashboard <span class="badge">{{ user.get_role_display }}</span></p>
+  <div class="actions"><a class="btn gold" href="{% url 'choose_type' %}"><svg class="icon"><use href="#i-plus"/></svg>Request a document</a>
+  <a class="btn secondary" href="{% url 'request_list' %}">My requests</a></div>
 </div>
 <div class="grid">
-  <div class="card"><p class="stat">{{ total }}</p><p class="muted">Total requests</p></div>
-  <div class="card"><p class="stat">{{ pending }}</p><p class="muted">Pending</p></div>
-  <div class="card"><p class="stat">{{ ready }}</p><p class="muted">Ready for pickup</p></div>
+  <div class="card stat-card"><span class="stat-ico"><svg class="icon"><use href="#i-file"/></svg></span><div><p class="stat">{{ total }}</p><p class="muted">Total requests</p></div></div>
+  <div class="card stat-card"><span class="stat-ico warn"><svg class="icon"><use href="#i-clock"/></svg></span><div><p class="stat">{{ pending }}</p><p class="muted">Pending</p></div></div>
+  <div class="card stat-card"><span class="stat-ico ok"><svg class="icon"><use href="#i-box"/></svg></span><div><p class="stat">{{ ready }}</p><p class="muted">Ready for pickup</p></div></div>
 </div>
-<div class="card" style="overflow-x:auto">
-  <h2>Recent Requests</h2>
+<div class="card">
+  <div class="page-head" style="margin-bottom:0"><h2>Recent Requests</h2><a href="{% url 'request_list' %}">View all requests &rarr;</a></div>
+  <div class="table-wrap">
   <table>
-    <tr><th>Reference</th><th>Document</th><th>Status</th><th></th></tr>
-    {% for r in recent %}<tr><td>{{ r.reference_no }}</td><td>{{ r.document_type.name }}</td>
-      <td><span class="st st-{{ r.status }}">{{ r.get_status_display }}</span></td><td><a href="{% url 'request_detail' r.pk %}">View</a></td></tr>
-    {% empty %}<tr><td colspan="4" class="muted">You have no requests yet.</td></tr>{% endfor %}
+    <thead><tr><th>Reference</th><th>Document</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in recent %}<tr><td class="ref">{{ r.reference_no }}</td><td>{{ r.document_type.name }}</td>
+      <td><span class="st st-{{ r.status }}">{{ r.get_status_display }}</span></td><td style="text-align:right"><a class="btn secondary sm" href="{% url 'request_detail' r.pk %}">View</a></td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">You have no requests yet. <a href="{% url 'choose_type' %}">Make your first request</a>.</td></tr>{% endfor %}
+    </tbody>
   </table>
-  <p><a href="{% url 'request_list' %}">View all requests</a> &middot; <a href="{% url 'profile' %}">My profile</a></p>
+  </div>
 </div>
 {% endblock %}
