@@ -1,14 +1,21 @@
 <div class="card">
-  <h2>Uploaded Requirements</h2>
+  <h2><svg class="icon"><use href="#i-paperclip"/></svg> Uploaded Requirements</h2>
   {% for a in r.attachments.all %}
-    <p><strong>{{ a.requirement.name|default:"Attachment" }}:</strong> <a href="{% url 'attachment_download' a.pk %}" target="_blank">View file</a></p>
+    <div class="file-row">
+      <span class="name"><svg class="icon"><use href="#i-file"/></svg>{{ a.requirement.name|default:"Attachment" }}</span>
+      <a class="btn secondary sm" href="{% url 'attachment_download' a.pk %}" target="_blank" rel="noopener">View file</a>
+    </div>
   {% empty %}<p class="muted">No files uploaded.</p>{% endfor %}
 </div>
 <div class="card">
-  <h2>Status History</h2>
+  <h2><svg class="icon"><use href="#i-clock"/></svg> Status History</h2>
+  <ul class="timeline">
   {% for h in r.history.all %}
-    <p><span class="muted">{{ h.changed_at|date:"M j, Y g:i A" }}</span> &mdash;
-      {% if h.old_status and h.old_status != h.new_status %}{{ h.old_status }} &rarr; {% endif %}<strong>{{ h.new_status }}</strong>
-      {% if h.remarks %}<br><span class="muted">{{ h.remarks }}</span>{% endif %}</p>
+    <li>
+      <div class="when">{{ h.changed_at|date:"M j, Y g:i A" }}</div>
+      <div class="what">{% if h.old_status and h.old_status != h.new_status %}{{ h.old_status }} &rarr; {% endif %}{{ h.new_status }}</div>
+      {% if h.remarks %}<div class="note">{{ h.remarks }}</div>{% endif %}
+    </li>
   {% endfor %}
+  </ul>
 </div>

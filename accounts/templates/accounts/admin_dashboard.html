@@ -1,25 +1,29 @@
 {% extends "base.html" %}
 {% block title %}Admin Dashboard{% endblock %}
 {% block content %}
-<div class="card">
+<div class="card hero">
   <h1>Barangay Admin Dashboard</h1>
-  <p class="muted">Welcome, {{ user.first_name|default:user.username }} <span class="badge">{{ user.get_role_display }}</span></p>
-  <a class="btn" href="{% url 'admin_request_list' %}">Manage requests</a>
-  <a class="btn secondary" href="{% url 'doctype_list' %}">Document types</a>
+  <p>Welcome, {{ user.first_name|default:user.username }} <span class="badge">{{ user.get_role_display }}</span></p>
+  <div class="actions"><a class="btn gold" href="{% url 'admin_request_list' %}">Manage requests</a>
+  <a class="btn secondary" href="{% url 'doctype_list' %}">Document types</a></div>
 </div>
 <div class="grid">
-  <div class="card"><p class="stat">{{ pending }}</p><p class="muted">Pending requests</p></div>
-  <div class="card"><p class="stat">{{ under_review }}</p><p class="muted">Under review</p></div>
-  <div class="card"><p class="stat">{{ total }}</p><p class="muted">Total requests</p></div>
-  <div class="card"><p class="stat">{{ resident_count }}</p><p class="muted">Registered residents</p></div>
+  <div class="card stat-card"><span class="stat-ico warn"><svg class="icon"><use href="#i-clock"/></svg></span><div><p class="stat">{{ pending }}</p><p class="muted">Pending requests</p></div></div>
+  <div class="card stat-card"><span class="stat-ico"><svg class="icon"><use href="#i-eye"/></svg></span><div><p class="stat">{{ under_review }}</p><p class="muted">Under review</p></div></div>
+  <div class="card stat-card"><span class="stat-ico gold"><svg class="icon"><use href="#i-inbox"/></svg></span><div><p class="stat">{{ total }}</p><p class="muted">Total requests</p></div></div>
+  <div class="card stat-card"><span class="stat-ico ok"><svg class="icon"><use href="#i-users"/></svg></span><div><p class="stat">{{ resident_count }}</p><p class="muted">Registered residents</p></div></div>
 </div>
-<div class="card" style="overflow-x:auto">
-  <h2>Newest Pending Requests</h2>
+<div class="card">
+  <div class="page-head" style="margin-bottom:0"><h2>Newest Pending Requests</h2><a href="{% url 'admin_request_list' %}">View all &rarr;</a></div>
+  <div class="table-wrap">
   <table>
-    <tr><th>Reference</th><th>Resident</th><th>Document</th><th></th></tr>
-    {% for r in recent %}<tr><td>{{ r.reference_no }}</td><td>{{ r.resident.get_full_name|default:r.resident.username }}</td><td>{{ r.document_type.name }}</td>
-      <td><a href="{% url 'admin_request_detail' r.pk %}">Review</a></td></tr>
+    <thead><tr><th>Reference</th><th>Resident</th><th>Document</th><th></th></tr></thead>
+    <tbody>
+    {% for r in recent %}<tr><td class="ref">{{ r.reference_no }}</td><td>{{ r.resident.get_full_name|default:r.resident.username }}</td><td>{{ r.document_type.name }}</td>
+      <td style="text-align:right"><a class="btn sm" href="{% url 'admin_request_detail' r.pk %}">Review</a></td></tr>
     {% empty %}<tr><td colspan="4" class="muted">No pending requests.</td></tr>{% endfor %}
+    </tbody>
   </table>
+  </div>
 </div>
 {% endblock %}
