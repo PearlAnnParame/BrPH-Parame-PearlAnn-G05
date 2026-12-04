@@ -3,11 +3,12 @@
 {% block content %}
 <div class="card">
   <h1>Create a Resident Account</h1>
+  <p class="muted">It takes a minute. Your details are only visible to barangay staff.</p>
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "accounts/_form_fields.html" %}
-    <button class="btn" type="submit">Register</button>
+    <div class="actions"><button class="btn" type="submit" style="width:100%">Register</button></div>
   </form>
-  <p class="muted">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  <p class="muted" style="margin:1.25rem 0 0;text-align:center">Already have an account? <a href="{% url 'login' %}"><strong>Log in</strong></a></p>
 </div>
 {% endblock %}
