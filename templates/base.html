@@ -1,85 +1,91 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4c1d95">
   <title>{% block title %}BrPH{% endblock %} | Barangay Document System</title>
-  <style>
-    :root { --primary:#1d4ed8; --bg:#f3f4f6; --text:#111827; --muted:#6b7280; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,Segoe UI,Arial,sans-serif; background:var(--bg); color:var(--text); }
-    nav { background:var(--primary); color:#fff; padding:.8rem 1.5rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
-    nav .brand { font-weight:700; font-size:1.15rem; margin-right:auto; color:#fff; text-decoration:none; }
-    nav a { color:#fff; text-decoration:none; }
-    nav a:hover { text-decoration:underline; }
-    nav form { margin:0; }
-    .linkbtn { background:none; border:0; color:#fff; cursor:pointer; font:inherit; padding:0; }
-    .linkbtn:hover { text-decoration:underline; }
-    main { max-width:960px; margin:2rem auto; padding:0 1rem; }
-    .card { background:#fff; border-radius:10px; padding:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,.1); margin-bottom:1rem; }
-    h1,h2 { margin-top:0; }
-    label { display:block; font-weight:600; margin:.8rem 0 .25rem; }
-    input, textarea { width:100%; padding:.6rem; border:1px solid #d1d5db; border-radius:6px; font:inherit; }
-    .btn { display:inline-block; background:var(--primary); color:#fff; border:0; padding:.65rem 1.2rem; border-radius:6px; cursor:pointer; text-decoration:none; font:inherit; margin-top:1rem; }
-    .btn.secondary { background:#6b7280; }
-    .btn[disabled] { opacity:.5; cursor:not-allowed; }
-    .msg { padding:.75rem 1rem; border-radius:6px; margin-bottom:.6rem; }
-    .msg.success { background:#dcfce7; color:#166534; }
-    .msg.error { background:#fee2e2; color:#991b1b; }
-    .errorlist { color:#b91c1c; list-style:none; padding:0; margin:.25rem 0 0; font-size:.9rem; }
-    .helptext { color:var(--muted); font-size:.8rem; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
-    .muted { color:var(--muted); }
-    .avatar { width:110px; height:110px; border-radius:50%; object-fit:cover; background:#e5e7eb; }
-    dl { display:grid; grid-template-columns:150px 1fr; gap:.5rem 1rem; }
-    dt { font-weight:600; } dd { margin:0; }
-    .badge { background:#e0e7ff; color:#3730a3; padding:.15rem .6rem; border-radius:99px; font-size:.8rem; }
-    input[type=checkbox] { width:auto; margin-right:.4rem; }
-    select { width:100%; padding:.6rem; border:1px solid #d1d5db; border-radius:6px; font:inherit; }
-    table { width:100%; border-collapse:collapse; }
-    th,td { text-align:left; padding:.6rem .5rem; border-bottom:1px solid #e5e7eb; }
-    .btn.danger { background:#b91c1c; }
-    .st { padding:.15rem .6rem; border-radius:99px; font-size:.8rem; font-weight:600; background:#e5e7eb; }
-    .st-pending { background:#fef3c7; color:#92400e; } .st-under_review { background:#dbeafe; color:#1e40af; }
-    .st-approved { background:#dcfce7; color:#166534; } .st-ready { background:#ccfbf1; color:#115e59; }
-    .st-released { background:#e0e7ff; color:#3730a3; } .st-rejected { background:#fee2e2; color:#991b1b; }
-    .st-cancelled { background:#e5e7eb; color:#374151; }
-    .stat { font-size:2rem; font-weight:700; margin:0; }
-  </style>
+  <link rel="stylesheet" href="{% static 'css/brph.css' %}">
 </head>
-<body>
-<nav>
-  <a class="brand" href="{% url 'home' %}">BrPH</a>
-  {% if user.is_authenticated %}
-    {% if user.is_barangay_admin %}
-      <a href="{% url 'admin_dashboard' %}">Dashboard</a>
-      <a href="{% url 'admin_request_list' %}">Requests</a>
-      <a href="{% url 'doctype_list' %}">Document Types</a>
-    {% else %}
-      <a href="{% url 'resident_dashboard' %}">Dashboard</a>
-      <a href="{% url 'choose_type' %}">New Request</a>
-      <a href="{% url 'request_list' %}">My Requests</a>
-    {% endif %}
-    <a href="{% url 'profile' %}">Profile</a>
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linkbtn" type="submit">Logout</button></form>
-  {% else %}
-    <a href="{% url 'login' %}">Login</a>
-    <a href="{% url 'register' %}">Register</a>
-  {% endif %}
-</nav>
-<main>
-  {% for message in messages %}
-    <div class="msg {{ message.tags }}">{{ message }}</div>
-  {% endfor %}
-  {% block content %}{% endblock %}
-</main>
+<body class="{% block body_class %}{% endblock %}">
+{% include "partials/_icons.html" %}
+{% with url_name=request.resolver_match.url_name %}
+{% if user.is_authenticated %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-mark">Br</span>
+      <span class="brand-text"><strong>BrPH</strong><span>Barangay Documents</span></span>
+    </a>
+    <nav class="side-nav">
+      {% if user.is_barangay_admin %}
+        <div class="nav-label" style="padding-left:.8rem">Administration</div>
+        <a href="{% url 'admin_dashboard' %}" class="{% if url_name == 'admin_dashboard' %}active{% endif %}"><svg class="icon"><use href="#i-home"/></svg>Dashboard</a>
+        <a href="{% url 'admin_request_list' %}" class="{% if 'admin_request' in url_name %}active{% endif %}"><svg class="icon"><use href="#i-inbox"/></svg>Requests</a>
+        <a href="{% url 'doctype_list' %}" class="{% if 'doctype' in url_name %}active{% endif %}"><svg class="icon"><use href="#i-file"/></svg>Document Types</a>
+      {% else %}
+        <div class="nav-label" style="padding-left:.8rem">Resident Services</div>
+        <a href="{% url 'resident_dashboard' %}" class="{% if url_name == 'resident_dashboard' %}active{% endif %}"><svg class="icon"><use href="#i-home"/></svg>Dashboard</a>
+        <a href="{% url 'choose_type' %}" class="{% if url_name == 'choose_type' or url_name == 'request_create' %}active{% endif %}"><svg class="icon"><use href="#i-plus"/></svg>New Request</a>
+        <a href="{% url 'request_list' %}" class="{% if url_name == 'request_list' or url_name == 'request_detail' or url_name == 'request_edit' %}active{% endif %}"><svg class="icon"><use href="#i-list"/></svg>My Requests</a>
+      {% endif %}
+      <div class="nav-label" style="padding-left:.8rem">Account</div>
+      <a href="{% url 'profile' %}" class="{% if 'profile' in url_name %}active{% endif %}"><svg class="icon"><use href="#i-user"/></svg>Profile</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <span class="av">{% if user.profile_photo %}<img src="{{ user.profile_photo.url }}" alt="">{% else %}{{ user.first_name|default:user.username|slice:":1"|upper }}{% endif %}</span>
+        <span class="who"><strong>{{ user.get_full_name|default:user.username }}</strong><span>{{ user.get_role_display }}</span></span>
+      </div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button class="logout-btn" type="submit"><svg class="icon"><use href="#i-logout"/></svg>Logout</button>
+      </form>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="content-area">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="sidebar"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <span class="crumb">Barangay Document Request &amp; Processing System</span>
+      <span class="spacer"></span>
+      <span class="badge gold">{{ user.get_role_display }}</span>
+    </header>
+    <main class="page">
+      {% if messages %}<div class="messages" role="status">{% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% else %}
+<div class="auth-bg">
+  <div class="auth-box">
+    <a class="auth-brand" href="{% url 'home' %}"><span class="brand-mark">Br</span>BrPH &middot; Barangay Documents</a>
+    {% if messages %}<div class="messages" role="status">{% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% endif %}
+
+{% block content %}{% endblock %}
+
+{% if user.is_authenticated %}
+    </main>
+    <footer class="footer">&copy; {% now "Y" %} BrPH &middot; Barangay Document Request and Processing System</footer>
+  </div>
+</div>
+{% else %}
+    <div class="auth-foot">&copy; {% now "Y" %} BrPH &middot; Barangay Document System</div>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
 <script>
-// Prevent duplicate submissions: disable submit buttons once a form is sent
-document.addEventListener("submit", function (e) {
-  var btns = e.target.querySelectorAll("button[type=submit]");
-  setTimeout(function () { btns.forEach(function (b) { b.disabled = true; }); }, 0);
-});
+(function () {
+  // Prevent duplicate submissions: disable submit buttons once a form is sent
+  document.addEventListener("submit", function (e) {
+    var btns = e.target.querySelectorAll("button[type=submit]");
+    setTimeout(function () { btns.forEach(function (b) { b.disabled = true; }); }, 0);
+  });
+  // Mobile sidebar toggle
+  var t = document.getElementById("menu-toggle"), s = document.getElementById("scrim");
+  if (t) {
+    t.addEventListener("click", function () { document.body.classList.toggle("nav-open"); });
+    s.addEventListener("click", function () { document.body.classList.remove("nav-open"); });
+  }
+})();
 </script>
 </body>
 </html>
